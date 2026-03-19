@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SecureVault - Data Encryption</title>
+  <title>Crypto Vault</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,15 +11,42 @@
     <header class="header">
       <div class="header-inner">
         <div class="header-icon" id="icon-shield"></div>
-        <h1>SecureVault</h1>
+        <h1>Crypto Vault</h1>
       </div>
-      <p>Secure encryption for your sensitive data</p>
+      <p>Secure, local-first data encryption</p>
     </header>
 
-    <main class="card">
+    <div id="auth-screen" class="card unlock-card">
       <header class="card-header">
-        <h2 class="card-title">Vault Management</h2>
-        <p class="card-description">Encrypt and decrypt your text securely</p>
+        <h2 class="card-title" id="auth-title">Checking Vault...</h2>
+        <p class="card-description" id="auth-desc">Please wait.</p>
+      </header>
+      <section class="card-content">
+        <form id="auth-form">
+          <div class="field">
+            <label class="label" for="master-password">Master Password</label>
+            <input type="password" id="master-password" class="input" required />
+          </div>
+          <div class="field" id="confirm-password-field" hidden>
+            <label class="label" for="confirm-password">Confirm Password</label>
+            <input type="password" id="confirm-password" class="input" />
+          </div>
+          <button type="submit" class="btn btn-default btn-lg w-full" id="btn-auth">Continue</button>
+        </form>
+      </section>
+    </div>
+
+    <main id="main-app" class="card" hidden>
+      <header class="card-header">
+        <div class="card-header-row">
+          <div>
+            <h2 class="card-title">Vault Management</h2>
+            <p class="card-description">Encrypt new payloads or decrypt existing ones.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-lock-vault">
+            Lock Vault
+          </button>
+        </div>
       </header>
       
       <section class="card-content">
@@ -30,63 +57,53 @@
           </nav>
 
           <section class="tabs-panel" role="tabpanel" data-value="encrypt" aria-hidden="false">
-            <form id="encrypt-form" onsubmit="event.preventDefault();">
+            <form id="encrypt-form">
               <div class="field">
-                <label class="label" for="content">Content to Encrypt</label>
-                <textarea id="content" class="textarea" rows="6" placeholder="Enter the text to secure..." required></textarea>
+                <label class="label" for="encrypt-name">Item Name</label>
+                <input type="text" id="encrypt-name" class="input" placeholder="e.g. Server Credentials" required />
               </div>
 
               <div class="field">
-                <label class="label" for="name">Vault Item Name</label>
-                <input type="text" id="name" class="input" placeholder="e.g., Bank Passwords" required />
+                <label class="label" for="encrypt-content">Secret Content</label>
+                <textarea id="encrypt-content" class="textarea" rows="5" placeholder="Enter the text to encrypt..." required></textarea>
               </div>
 
-              <div class="field">
-                <label class="label" for="password">Encryption Password</label>
-                <input type="password" id="password" class="input" placeholder="Choose a strong password" required />
-              </div>
-
-              <div class="encrypt-actions">
-                <button type="submit" class="btn btn-default btn-lg" id="btn-encrypt">Encrypt</button>
-              </div>
+              <button type="submit" class="btn btn-default btn-lg" id="btn-encrypt">Encrypt & Store</button>
             </form>
           </section>
 
           <section class="tabs-panel" role="tabpanel" data-value="decrypt" aria-hidden="true">
-            <div id="decrypt-empty-all" class="empty-state" hidden>
-              <div id="icon-empty-file"></div>
-              <p>No encrypted content available</p>
-            </div>
-
-            <div id="decrypt-form-wrap" hidden>
-              <div class="decrypt-layout">
-                <aside class="decrypt-list">
-                  <h3 id="decrypt-list-title">Encrypted Items (0)</h3>
-                  <div id="decrypt-list" class="content-cards"></div>
-                </aside>
-
-                <div class="decrypt-form">
-                  <div id="decrypt-placeholder" class="placeholder-select">
-                    <p>Select an item to decrypt</p>
+            <div class="split-view">
+              <aside class="vault-list-aside">
+                <h3 class="label">Encrypted Items</h3>
+                <div id="vault-list" class="vault-list">
                   </div>
+              </aside>
+              
+              <div class="vault-content">
+                <div id="decrypt-empty-state" class="empty-state">
+                  <p>Select an item from the list to decrypt it.</p>
+                </div>
 
-                  <form id="decrypt-form-inner" onsubmit="event.preventDefault();" hidden>
+                <div id="decrypt-active-state" hidden>
+                  <form id="decrypt-form" class="decrypt-form">
                     <div class="field">
                       <label class="label">Selected Item</label>
-                      <p id="decrypt-selected-name" class="content-card-meta" style="margin-top:0; font-weight: 500;"></p>
+                      <p id="decrypt-selected-name" class="content-card-meta"></p>
                     </div>
 
-                    <div class="field">
-                      <label class="label" for="decrypt-password">Decryption Password</label>
-                      <input type="password" id="decrypt-password" class="input" placeholder="Enter password" required />
+                    <div class="decrypt-actions">
+                      <button type="submit" class="btn btn-default btn-lg" id="btn-decrypt">Decrypt Payload</button>
+                      <button type="button" class="btn btn-ghost btn-sm" id="btn-delete">Delete Item</button>
                     </div>
-
-                    <button type="submit" class="btn btn-default btn-lg" id="btn-decrypt">Decrypt</button>
 
                     <div id="decrypted-block" class="decrypted-section" hidden>
                       <div class="decrypted-header">
                         <label class="label">Decrypted Content</label>
-                        <button type="button" class="btn btn-ghost btn-sm" id="toggle-decrypted" title="Toggle visibility"></button>
+                        <div class="decrypted-header-actions">
+                          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-decrypted">Copy</button>
+                          <button type="button" class="btn btn-ghost btn-sm" id="toggle-decrypted" title="Toggle visibility"></button>
+                        </div>
                       </div>
                       <textarea id="decrypted-content" class="textarea decrypted-textarea" rows="8" readonly></textarea>
                     </div>
@@ -100,7 +117,7 @@
     </main>
 
     <footer class="footer">
-      <p>Data is encrypted using AES-256-GCM and stored locally via Rust.</p>
+      <p>Protected by AES-256-GCM and Argon2id Key Derivation.</p>
     </footer>
   </div>
 
